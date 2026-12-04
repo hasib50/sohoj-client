@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutDashboard, LogOut, UserCog } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { useT } from "./LangProvider";
 
 export function Avatar({ user, size = 36 }) {
   const initials = (user?.name || "U").split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
@@ -17,9 +18,10 @@ export function Avatar({ user, size = 36 }) {
   );
 }
 
-export const RoleBadge = ({ role }) => (
-  <span className={`badge ${role === "admin" ? "bg-marker-300 text-ink-950" : "bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-100"}`}>{role === "admin" ? "Admin" : "User"}</span>
-);
+export const RoleBadge = ({ role }) => {
+  const tr = useT();
+  return <span className={`badge ${role === "admin" ? "bg-marker-300 text-ink-950" : "bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-100"}`}>{role === "admin" ? tr("Admin") : tr("User")}</span>;
+};
 
 export async function signOut(router) {
   await authClient.signOut({ fetchOptions: { onSuccess: () => { toast.success("Signed out"); router.push("/"); router.refresh(); } } });
@@ -29,6 +31,7 @@ export default function UserMenu({ user }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const router = useRouter();
+  const tr = useT();
   useEffect(() => {
     const close = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
     const esc = (e) => e.key === "Escape" && setOpen(false);
@@ -38,7 +41,7 @@ export default function UserMenu({ user }) {
   const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-ink-800";
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" className="rounded-full ring-2 ring-transparent transition hover:ring-brand-400">
+      <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label={tr("Account menu")} className="rounded-full ring-2 ring-transparent transition hover:ring-brand-400">
         <Avatar user={user} />
       </button>
       <AnimatePresence>
@@ -53,9 +56,9 @@ export default function UserMenu({ user }) {
               </div>
             </div>
             <div className="pt-2">
-              <Link href="/dashboard" className={item} onClick={() => setOpen(false)}><LayoutDashboard size={16} /> Dashboard</Link>
-              <Link href="/dashboard/profile" className={item} onClick={() => setOpen(false)}><UserCog size={16} /> Update profile</Link>
-              <button className={`${item} text-red-600`} onClick={() => signOut(router)}><LogOut size={16} /> Sign out</button>
+              <Link href="/dashboard" className={item} onClick={() => setOpen(false)}><LayoutDashboard size={16} /> {tr("Dashboard")}</Link>
+              <Link href="/dashboard/profile" className={item} onClick={() => setOpen(false)}><UserCog size={16} /> {tr("Update profile")}</Link>
+              <button className={`${item} text-red-600`} onClick={() => signOut(router)}><LogOut size={16} /> {tr("Sign out")}</button>
             </div>
           </motion.div>
         )}
