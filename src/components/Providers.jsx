@@ -10,7 +10,7 @@ export default function Providers({ children }) {
       <LangProvider>
         <A11yProvider>
           {children}
-          <Toaster richColors closeButton position="top-center" />
+          <Toaster richColors closeButton position="bottom-center" />
         </A11yProvider>
       </LangProvider>
     </ThemeProvider>
