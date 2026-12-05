@@ -1,5 +1,14 @@
 "use client";
-// Hand-drawn SVG covers for each guide category (no external images needed).
+import { useEffect, useRef, useState } from "react";
+
+// Real photo for each guide category. If the photo is missing, the drawn illustration below is shown instead.
+const PHOTOS = {
+  Reading: { src: "/guides/reading.jpg", alt: "A person reading an instruction leaflet" },
+  "Money & Bills": { src: "/guides/bills.jpg", alt: "A person holding 1000 taka notes" },
+  "Forms & Documents": { src: "/guides/forms.jpg", alt: "A stack of papers and documents" },
+  Health: { src: "/guides/health.jpg", alt: "A person checking a smartwatch" },
+  Safety: { src: "/guides/safety.jpg", alt: "Safety helmets stored in yellow cages" },
+};
 
 const Dots = () => (
   <g opacity=".18" fill="#fff">
@@ -91,7 +100,8 @@ const SCENES = {
   },
 };
 
-export default function CategoryArt({ category, className = "" }) {
+// The drawn cover (used when there is no photo)
+function CategoryIllustration({ category, className = "" }) {
   const s = SCENES[category] || SCENES.Reading;
   const id = `bg-${(category || "x").replace(/[^a-z]/gi, "")}`;
   return (
@@ -105,5 +115,30 @@ export default function CategoryArt({ category, className = "" }) {
       <Dots />
       {s.body}
     </svg>
+  );
+}
+
+// Shows the real photo. If the photo file is missing or fails to load, it falls back to the drawn cover.
+export default function CategoryArt({ category, className = "" }) {
+  const photo = PHOTOS[category];
+  const ref = useRef(null);
+  const [broken, setBroken] = useState(false);
+
+  // If the image failed before React attached its error handler, catch it here.
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0) setBroken(true);
+  }, []);
+
+  if (!photo || broken) return <CategoryIllustration category={category} className={className} />;
+  return (
+    <img
+      ref={ref}
+      src={photo.src}
+      alt={photo.alt}
+      loading="lazy"
+      onError={() => setBroken(true)}
+      className={`${className} object-cover`}
+    />
   );
 }
