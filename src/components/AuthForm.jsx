@@ -62,14 +62,12 @@ export default function AuthForm({ mode }) {
     if (error) { setBusy(false); toast.error(error.message || tr("Google sign-in failed.")); }
   }
 
-  // One click sign in with a demo account
-  async function demo(d) {
-    setBusy(true);
-    const callbackURL = nextUrl();
-    const { error } = await authClient.signIn.email({ email: d.email, password: d.password, callbackURL });
-    if (error) { setBusy(false); return toast.error(tr("Demo account is not ready. Please try again later.")); }
-    toast.success(tr("Welcome back!"));
-    window.location.assign(callbackURL);
+  // Fills the form with a demo account. The person then presses "Sign in" themselves.
+  function demo(d) {
+    setF({ name: "", email: d.email, password: d.password });
+    setErr({});
+    setShow(true);
+    document.getElementById("auth-submit")?.focus();
   }
 
   const field = (id, label, type, ph, auto) => (
@@ -101,12 +99,13 @@ export default function AuthForm({ mode }) {
             {signUp && field("name", tr("Full name"), "text", tr("Your name"), "name")}
             {field("email", tr("Email"), "email", "you@example.com", "email")}
             {field("password", tr("Password"), "password", tr("At least 8 characters"), signUp ? "new-password" : "current-password")}
-            <button type="submit" disabled={busy} className="btn-primary w-full py-3">{busy ? tr("Please wait...") : signUp ? tr("Create account") : tr("Sign in")}</button>
+            <button type="submit" id="auth-submit" disabled={busy} className="btn-primary w-full py-3">{busy ? tr("Please wait...") : signUp ? tr("Create account") : tr("Sign in")}</button>
           </form>
 
           {!signUp && DEMO_ON && (
             <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-4 dark:border-ink-700">
               <p className="text-sm font-semibold text-ink-900 dark:text-white">{tr("Quick demo login")}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tr("Click one to fill the form, then press Sign in.")}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {DEMOS.map((d) => (
                   <button key={d.email} type="button" disabled={busy} onClick={() => demo(d)} className="btn-outline py-2.5">{tr(d.label)}</button>
