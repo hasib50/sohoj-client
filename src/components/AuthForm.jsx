@@ -17,6 +17,13 @@ const nextUrl = () => {
   return n && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
 };
 
+// Quick demo login buttons. Turn them on with NEXT_PUBLIC_DEMO_LOGIN=true (and off by removing it).
+const DEMO_ON = process.env.NEXT_PUBLIC_DEMO_LOGIN === "true";
+const DEMOS = [
+  { label: "Demo user", email: "user@sohoj.demo", password: "User@12345" },
+  { label: "Demo admin", email: "admin@sohoj.demo", password: "Admin@12345" },
+];
+
 export default function AuthForm({ mode }) {
   const signUp = mode === "sign-up";
   const tr = useT();
@@ -55,6 +62,16 @@ export default function AuthForm({ mode }) {
     if (error) { setBusy(false); toast.error(error.message || tr("Google sign-in failed.")); }
   }
 
+  // One click sign in with a demo account
+  async function demo(d) {
+    setBusy(true);
+    const callbackURL = nextUrl();
+    const { error } = await authClient.signIn.email({ email: d.email, password: d.password, callbackURL });
+    if (error) { setBusy(false); return toast.error(tr("Demo account is not ready. Please try again later.")); }
+    toast.success(tr("Welcome back!"));
+    window.location.assign(callbackURL);
+  }
+
   const field = (id, label, type, ph, auto) => (
     <div>
       <label className="label" htmlFor={id}>{label}</label>
@@ -86,6 +103,18 @@ export default function AuthForm({ mode }) {
             {field("password", tr("Password"), "password", tr("At least 8 characters"), signUp ? "new-password" : "current-password")}
             <button type="submit" disabled={busy} className="btn-primary w-full py-3">{busy ? tr("Please wait...") : signUp ? tr("Create account") : tr("Sign in")}</button>
           </form>
+
+          {!signUp && DEMO_ON && (
+            <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-4 dark:border-ink-700">
+              <p className="text-sm font-semibold text-ink-900 dark:text-white">{tr("Quick demo login")}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {DEMOS.map((d) => (
+                  <button key={d.email} type="button" disabled={busy} onClick={() => demo(d)} className="btn-outline py-2.5">{tr(d.label)}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <p className="mt-6 text-center text-sm">
             {signUp ? tr("Already have an account?") : tr("New to Sohoj?")}{" "}
             <Link href={signUp ? "/sign-in" : "/sign-up"} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{signUp ? tr("Sign in") : tr("Create an account")}</Link>
