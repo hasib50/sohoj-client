@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import useSafeReducedMotion from "@/lib/useSafeReducedMotion";
 import { useT } from "./LangProvider";
 import { CalendarClock, CheckCircle2, ChevronDown, Eye, Headphones, Languages, Sparkles, Type, Volume2 } from "lucide-react";
 
@@ -19,8 +20,9 @@ function Float({ children, className = "", delay = 0, dist = 10, dur = 6 }) {
 }
 
 function HeroVisual() {
-  const reduce = useReducedMotion();
-  const [active, setActive] = useState(reduce ? 3 : 0);
+  const reduce = useSafeReducedMotion();
+  const [active, setActive] = useState(0);
+  useEffect(() => { if (reduce) setActive(3); }, [reduce]);
 
   // a yellow marker walks through the words, like read-aloud highlighting
   useEffect(() => {

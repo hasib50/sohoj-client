@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import useSafeReducedMotion from "@/lib/useSafeReducedMotion";
 
 const SAMPLES = [
   { hard: "উক্ত আবেদনপত্রের সহিত যথাযথভাবে সত্যায়িত দলিলাদি সংযুক্ত করিয়া নির্ধারিত তারিখের মধ্যে দাখিল করিতে হইবে।", simple: "ফর্মের সাথে সব দরকারি কাগজ জুড়ে দিন। শেষ তারিখের আগে জমা দিন।", label: "Form" },
@@ -11,7 +12,7 @@ const SAMPLES = [
 const sweep = { backgroundImage: "linear-gradient(#FFE680, #FFE680)", backgroundRepeat: "no-repeat", backgroundPosition: "0 90%" };
 
 export default function HeroDemo() {
-  const reduce = useReducedMotion();
+  const reduce = useSafeReducedMotion();
   const [i, setI] = useState(0);
   const [simple, setSimple] = useState(false);
 
