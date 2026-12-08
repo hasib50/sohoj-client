@@ -44,6 +44,9 @@ export const auth = betterAuth({
   plugins: [
     // Issues the JWT that the Express API verifies
     jwt({
+      // Store the signing key without encrypting it with BETTER_AUTH_SECRET,
+      // so changing the secret or sharing a database never breaks sessions.
+      jwks: { disablePrivateKeyEncryption: true },
       jwt: {
         expirationTime: "1h",
         definePayload: ({ user }) => ({ id: user.id, email: user.email, role: user.role }),
